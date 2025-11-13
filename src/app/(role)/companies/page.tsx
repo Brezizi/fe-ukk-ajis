@@ -160,7 +160,7 @@ export default function CompaniesPage() {
   }
 
   return (
-    <div className="container mx-auto space-y-6 py-8">
+    <div className="container mx-auto space-y-6 px-4 py-8">
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold">Daftar Perusahaan</h1>
