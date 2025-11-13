@@ -141,7 +141,7 @@ export default function SocietyDashboard() {
             <FileText className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{portfolios.length}</div>
+            <div className="text-2xl font-semibold">{portfolios.length}</div>
             <p className="text-muted-foreground text-xs">
               Karya yang telah dibuat
             </p>

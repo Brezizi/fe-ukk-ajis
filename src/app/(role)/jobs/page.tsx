@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,7 @@ import { toast } from "sonner";
 import { applicationAPI, type AvailablePosition } from "@/lib/api";
 
 export default function JobsPage() {
+  const searchParams = useSearchParams();
   const [jobs, setJobs] = useState<AvailablePosition[]>([]);
   const [filteredJobs, setFilteredJobs] = useState<AvailablePosition[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -37,6 +39,12 @@ export default function JobsPage() {
         if (response.success && response.data) {
           setJobs(response.data);
           setFilteredJobs(response.data);
+
+          // Check if there's a search query from URL
+          const queryParam = searchParams.get("q");
+          if (queryParam) {
+            setSearchQuery(queryParam);
+          }
         }
       } catch (error) {
         console.error("Error fetching jobs:", error);
@@ -47,7 +55,7 @@ export default function JobsPage() {
     };
 
     void fetchJobs();
-  }, []);
+  }, [searchParams]);
 
   // Filter jobs based on search query
   useEffect(() => {

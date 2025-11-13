@@ -1,18 +1,15 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
-  Search,
   Briefcase,
   Building2,
   Users,
   TrendingUp,
-  MapPin,
   DollarSign,
 } from "lucide-react";
 import { FeaturedJobsSection } from "@/components/home/featured-jobs-section";
+import { HeroSearchSection } from "@/components/home/hero-search-section";
 
 export default function HomePage() {
   const categories = [
@@ -31,66 +28,8 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="text-primary bg-gradient-to-br py-20 md:py-32">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-4xl text-center">
-            <h1 className="mb-6 text-4xl font-semibold text-balance md:text-7xl">
-              Temukan Karir Impian Anda Bersama KarirKu
-            </h1>
-            <p className="text-paragraph-secondary mb-8 text-lg text-pretty md:text-xl">
-              Platform pencarian kerja terpercaya yang menghubungkan talenta
-              terbaik dengan perusahaan ternama di Indonesia
-            </p>
-
-            {/* Search Bar */}
-            <div className="bg-card mx-auto max-w-3xl rounded-3xl p-2 shadow-xl md:rounded-full">
-              <div className="flex flex-col gap-2 md:flex-row">
-                <div className="relative flex-1">
-                  <Search className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-                  <Input
-                    placeholder="Cari posisi atau perusahaan..."
-                    className="bg-background text-foreground border-0 pl-10"
-                  />
-                </div>
-                <div className="relative flex-1">
-                  <MapPin className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-                  <Input
-                    placeholder="Lokasi"
-                    className="bg-background text-foreground border-0 pl-10"
-                  />
-                </div>
-                <Button
-                  size="lg"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                >
-                  Cari Lowongan
-                </Button>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <span className="text-primary-foreground/80 text-sm">
-                Populer:
-              </span>
-              {[
-                "Frontend Developer",
-                "Product Manager",
-                "UI/UX Designer",
-                "Data Analyst",
-              ].map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30"
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Hero Section with Search */}
+      <HeroSearchSection />
 
       {/* Stats Section */}
       <section className="bg-muted/30 py-12">

@@ -23,7 +23,7 @@ export function Footer() {
       { label: "Hubungi Kami", href: "/contact" },
     ],
     "Tentang Kami": [
-      { label: "Tentang KarirKu", href: "/about" },
+      { label: "Tentang Brezizi", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Karir", href: "/careers" },
       { label: "Press", href: "/press" },

@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Briefcase } from "lucide-react";
+import { Briefcase, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { userAPI } from "@/lib/api";
 import Image from "next/image";
@@ -33,6 +33,12 @@ export default function RegisterPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"society" | "hrd">("society");
+  const [showPassword, setShowPassword] = useState<"society" | "hrd" | null>(
+    null,
+  );
+  const [showConfirm, setShowConfirm] = useState<"society" | "hrd" | null>(
+    null,
+  );
 
   // Society Form
   const [societyForm, setSocietyForm] = useState({
@@ -45,6 +51,13 @@ export default function RegisterPage() {
     gender: "",
     date_of_birth: "",
     image: null as File | null,
+  });
+
+  const [societyErrors, setSocietyErrors] = useState({
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
   });
 
   // HRD Form
@@ -60,11 +73,50 @@ export default function RegisterPage() {
     image: null as File | null,
   });
 
+  const [hrdErrors, setHrdErrors] = useState({
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
+
   const handleSocietyRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Validasi
+    const newErrors = {
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    };
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^08\d{8,11}$/;
+
+    if (!societyForm.email.trim()) {
+      newErrors.email = "Email wajib diisi";
+    } else if (!emailRegex.test(societyForm.email)) {
+      newErrors.email = "Format email tidak valid";
+    }
+
+    if (!societyForm.phone.trim()) {
+      newErrors.phone = "Nomor telepon wajib diisi";
+    } else if (!phoneRegex.test(societyForm.phone.replace(/\D/g, ""))) {
+      newErrors.phone =
+        "Nomor telepon harus diawali 08 dan terdiri dari 10-13 digit";
+    }
+
+    if (!societyForm.password.trim()) {
+      newErrors.password = "Password wajib diisi";
+    }
+
     if (societyForm.password !== societyForm.confirmPassword) {
-      toast.error("Password tidak cocok!");
+      newErrors.confirmPassword = "Password tidak cocok!";
+    }
+
+    setSocietyErrors(newErrors);
+
+    if (Object.values(newErrors).some((error) => error)) {
       return;
     }
 
@@ -105,8 +157,40 @@ export default function RegisterPage() {
   const handleHRDRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Validasi
+    const newErrors = {
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    };
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^08\d{8,11}$/;
+
+    if (!hrdForm.email.trim()) {
+      newErrors.email = "Email wajib diisi";
+    } else if (!emailRegex.test(hrdForm.email)) {
+      newErrors.email = "Format email tidak valid";
+    }
+
+    if (!hrdForm.phone.trim()) {
+      newErrors.phone = "Nomor telepon wajib diisi";
+    } else if (!phoneRegex.test(hrdForm.phone.replace(/\D/g, ""))) {
+      newErrors.phone =
+        "Nomor telepon harus diawali 08 dan terdiri dari 10-13 digit";
+    }
+
+    if (!hrdForm.password.trim()) {
+      newErrors.password = "Password wajib diisi";
+    }
+
     if (hrdForm.password !== hrdForm.confirmPassword) {
-      toast.error("Password tidak cocok!");
+      newErrors.confirmPassword = "Password tidak cocok!";
+    }
+
+    setHrdErrors(newErrors);
+
+    if (Object.values(newErrors).some((error) => error)) {
       return;
     }
 
@@ -191,15 +275,22 @@ export default function RegisterPage() {
                         type="email"
                         placeholder="john@example.com"
                         value={societyForm.email}
-                        onChange={(e) =>
+                        onChange={(e) => {
                           setSocietyForm({
                             ...societyForm,
                             email: e.target.value,
-                          })
-                        }
+                          });
+                          setSocietyErrors({ ...societyErrors, email: "" });
+                        }}
                         required
                         disabled={isLoading}
+                        className={societyErrors.email ? "border-red-500" : ""}
                       />
+                      {societyErrors.email && (
+                        <p className="text-sm text-red-500">
+                          {societyErrors.email}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
@@ -208,55 +299,128 @@ export default function RegisterPage() {
                         id="society-phone"
                         placeholder="081234567890"
                         value={societyForm.phone}
-                        onChange={(e) =>
+                        onChange={(e) => {
                           setSocietyForm({
                             ...societyForm,
                             phone: e.target.value,
-                          })
-                        }
+                          });
+                          setSocietyErrors({ ...societyErrors, phone: "" });
+                        }}
                         required
                         disabled={isLoading}
+                        className={societyErrors.phone ? "border-red-500" : ""}
                       />
+                      {societyErrors.phone && (
+                        <p className="text-sm text-red-500">
+                          {societyErrors.phone}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="society-password">Password</Label>
-                      <Input
-                        id="society-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={societyForm.password}
-                        onChange={(e) =>
-                          setSocietyForm({
-                            ...societyForm,
-                            password: e.target.value,
-                          })
-                        }
-                        required
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="society-password"
+                          type={
+                            showPassword === "society" ? "text" : "password"
+                          }
+                          placeholder="••••••••"
+                          value={societyForm.password}
+                          onChange={(e) => {
+                            setSocietyForm({
+                              ...societyForm,
+                              password: e.target.value,
+                            });
+                            setSocietyErrors({
+                              ...societyErrors,
+                              password: "",
+                            });
+                          }}
+                          required
+                          disabled={isLoading}
+                          className={
+                            societyErrors.password
+                              ? "border-red-500 pr-10"
+                              : "pr-10"
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowPassword(
+                              showPassword === "society" ? null : "society",
+                            )
+                          }
+                          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                          disabled={isLoading}
+                        >
+                          {showPassword === "society" ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {societyErrors.password && (
+                        <p className="text-sm text-red-500">
+                          {societyErrors.password}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="society-confirm-password">
                         Konfirmasi Password
                       </Label>
-                      <Input
-                        id="society-confirm-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={societyForm.confirmPassword}
-                        onChange={(e) =>
-                          setSocietyForm({
-                            ...societyForm,
-                            confirmPassword: e.target.value,
-                          })
-                        }
-                        required
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="society-confirm-password"
+                          type={showConfirm === "society" ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={societyForm.confirmPassword}
+                          onChange={(e) => {
+                            setSocietyForm({
+                              ...societyForm,
+                              confirmPassword: e.target.value,
+                            });
+                            setSocietyErrors({
+                              ...societyErrors,
+                              confirmPassword: "",
+                            });
+                          }}
+                          required
+                          disabled={isLoading}
+                          className={
+                            societyErrors.confirmPassword
+                              ? "border-red-500 pr-10"
+                              : "pr-10"
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowConfirm(
+                              showConfirm === "society" ? null : "society",
+                            )
+                          }
+                          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                          disabled={isLoading}
+                        >
+                          {showConfirm === "society" ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {societyErrors.confirmPassword && (
+                        <p className="text-sm text-red-500">
+                          {societyErrors.confirmPassword}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -366,12 +530,19 @@ export default function RegisterPage() {
                         type="email"
                         placeholder="hr@company.com"
                         value={hrdForm.email}
-                        onChange={(e) =>
-                          setHrdForm({ ...hrdForm, email: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setHrdForm({ ...hrdForm, email: e.target.value });
+                          setHrdErrors({ ...hrdErrors, email: "" });
+                        }}
                         required
                         disabled={isLoading}
+                        className={hrdErrors.email ? "border-red-500" : ""}
                       />
+                      {hrdErrors.email && (
+                        <p className="text-sm text-red-500">
+                          {hrdErrors.email}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
@@ -380,49 +551,115 @@ export default function RegisterPage() {
                         id="hrd-phone"
                         placeholder="081234567890"
                         value={hrdForm.phone}
-                        onChange={(e) =>
-                          setHrdForm({ ...hrdForm, phone: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setHrdForm({ ...hrdForm, phone: e.target.value });
+                          setHrdErrors({ ...hrdErrors, phone: "" });
+                        }}
                         required
                         disabled={isLoading}
+                        className={hrdErrors.phone ? "border-red-500" : ""}
                       />
+                      {hrdErrors.phone && (
+                        <p className="text-sm text-red-500">
+                          {hrdErrors.phone}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="hrd-password">Password</Label>
-                      <Input
-                        id="hrd-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={hrdForm.password}
-                        onChange={(e) =>
-                          setHrdForm({ ...hrdForm, password: e.target.value })
-                        }
-                        required
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="hrd-password"
+                          type={showPassword === "hrd" ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={hrdForm.password}
+                          onChange={(e) => {
+                            setHrdForm({
+                              ...hrdForm,
+                              password: e.target.value,
+                            });
+                            setHrdErrors({ ...hrdErrors, password: "" });
+                          }}
+                          required
+                          disabled={isLoading}
+                          className={
+                            hrdErrors.password
+                              ? "border-red-500 pr-10"
+                              : "pr-10"
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowPassword(
+                              showPassword === "hrd" ? null : "hrd",
+                            )
+                          }
+                          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                          disabled={isLoading}
+                        >
+                          {showPassword === "hrd" ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {hrdErrors.password && (
+                        <p className="text-sm text-red-500">
+                          {hrdErrors.password}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="hrd-confirm-password">
                         Konfirmasi Password
                       </Label>
-                      <Input
-                        id="hrd-confirm-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={hrdForm.confirmPassword}
-                        onChange={(e) =>
-                          setHrdForm({
-                            ...hrdForm,
-                            confirmPassword: e.target.value,
-                          })
-                        }
-                        required
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="hrd-confirm-password"
+                          type={showConfirm === "hrd" ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={hrdForm.confirmPassword}
+                          onChange={(e) => {
+                            setHrdForm({
+                              ...hrdForm,
+                              confirmPassword: e.target.value,
+                            });
+                            setHrdErrors({ ...hrdErrors, confirmPassword: "" });
+                          }}
+                          required
+                          disabled={isLoading}
+                          className={
+                            hrdErrors.confirmPassword
+                              ? "border-red-500 pr-10"
+                              : "pr-10"
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowConfirm(showConfirm === "hrd" ? null : "hrd")
+                          }
+                          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                          disabled={isLoading}
+                        >
+                          {showConfirm === "hrd" ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
+                        </button>
+                      </div>
+                      {hrdErrors.confirmPassword && (
+                        <p className="text-sm text-red-500">
+                          {hrdErrors.confirmPassword}
+                        </p>
+                      )}
                     </div>
                   </div>
 
