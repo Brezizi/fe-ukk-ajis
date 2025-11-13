@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider  = "postgresql"
+    url       = env("DATABASE_URL")
+    directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+    HRD
+    Society
+    Guest
+}
+
+enum Gender {
+    male
+    female
+}
+
+enum ApplicationStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+}
+
+// ================= MODELS =================
+
+model User {
+    id            String    @id @default(cuid())
+    name          String?
+    email         String?   @unique
+    emailVerified DateTime?
+    password      String?
+    image         String?
+    accounts      Account[]
+    sessions      Session[]
+    role          UserRole  @default(Guest)
+
+    company Company?
+    society Society?
+}
+
+model Account {
+    id                       String  @id @default(cuid())
+    userId                   String
+    type                     String
+    provider                 String
+    providerAccountId        String
+    refresh_token            String? // @db.Text
+    access_token             String? // @db.Text
+    expires_at               Int?
+    token_type               String?
+    scope                    String?
+    id_token                 String? // @db.Text
+    session_state            String?
+    user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    refresh_token_expires_in Int?
+
+    @@unique([provider, providerAccountId])
+}
+
+model Session {
+    id           String   @id @default(cuid())
+    sessionToken String   @unique
+    userId       String
+    expires      DateTime
+    user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+    identifier String
+    token      String   @unique
+    expires    DateTime
+
+    @@unique([identifier, token])
+}
+
+model Society {
+    id            String   @id @default(cuid())
+    name          String
+    address       String
+    phone         String
+    date_of_birth DateTime
+    gender        Gender
+    user_id       String   @unique
+
+    user         User              @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    portfolios   Portfolio[]
+    applications PositionApplied[]
+}
+
+model Company {
+    id          String @id @default(cuid())
+    name        String
+    address     String
+    phone       String
+    description String
+    user_id     String @unique
+
+    user              User                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    availablePosition AvailablePosition[]
+}
+
+model Portfolio {
+    id          String @id @default(cuid())
+    skill       String
+    description String
+    file        String
+    society_id  String
+
+    society Society @relation(fields: [society_id], references: [id])
+}
+
+model AvailablePosition {
+    id                    String   @id @default(cuid())
+    position_name         String
+    capacity              Int
+    description           String
+    submission_start_date DateTime
+    submission_end_date   DateTime
+    company_id            String
+
+    company      Company           @relation(fields: [company_id], references: [id])
+    applications PositionApplied[]
+}
+
+model PositionApplied {
+    id                    String            @id @default(cuid())
+    available_position_id String
+    society_id            String
+    apply_date            DateTime
+    status                ApplicationStatus
+
+    position AvailablePosition @relation(fields: [available_position_id], references: [id])
+    society  Society           @relation(fields: [society_id], references: [id])
+}
